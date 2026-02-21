@@ -5,10 +5,10 @@ function Result({ result }) {
 
   return (
     <div className="result-container">
-  <div className={`result ${result.includes("Deadlock") ? "deadlock" : "safe"}`}>
-    {result}
-  </div>
-</div>
+      <div className={`result ${isDeadlock ? "deadlock" : "safe"}`}>
+        {result}
+      </div>
+    </div>
   );
 }
 
