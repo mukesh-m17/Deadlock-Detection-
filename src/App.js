@@ -19,7 +19,7 @@ function App() {
   return (
     <div className="container">
       <h1 className="main-title">
-        Deadlock Detection
+        Deadlock Detection-
         <span className="sub-title">
           Banking Transaction System
         </span>
