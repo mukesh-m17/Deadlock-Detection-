@@ -18,7 +18,12 @@ function App() {
 
   return (
     <div className="container">
-      <h1>Deadlock Detection in Banking Transaction System</h1>
+      <h1 className="main-title">
+        Deadlock Detection
+        <span className="sub-title">
+          Banking Transaction System
+        </span>
+      </h1>
 
       <TransactionInput title="Allocation" setMatrix={setAllocation} />
       <TransactionInput title="Request" setMatrix={setRequest} />
