@@ -1,58 +1,83 @@
-function DeadlockDetector(allocation, request, available) {
-  if (!allocation.length || !request.length || !available.length) {
-    return "Please enter all values";
+function DeadlockDetector(allocation, max, instances) {
+
+  if (!allocation.length || !max.length || !instances.length) {
+    return { message: "Enter all values", safeSequence: [] };
   }
 
   let n = allocation.length;
-  let m = available.length;
+  let m = instances.length;
+
+  allocation = allocation.map(r => r.map(Number));
+  max = max.map(r => r.map(Number));
+  instances = instances.map(Number);
+
+  let need = [];
+
+  for (let i = 0; i < n; i++) {
+    need[i] = [];
+    for (let j = 0; j < m; j++) {
+      need[i][j] = max[i][j] - allocation[i][j];
+    }
+  }
+
+  let available = [...instances];
+
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < m; j++) {
+      available[j] -= allocation[i][j];
+    }
+  }
 
   let finish = new Array(n).fill(false);
-  let work = [...available];
   let safeSequence = [];
 
-  let progress = true;
+  let count = 0;
 
-  while (progress) {
-    progress = false;
+  while (count < n) {
+
+    let found = false;
 
     for (let i = 0; i < n; i++) {
+
       if (!finish[i]) {
 
-        let canRun = true;
+        let possible = true;
 
         for (let j = 0; j < m; j++) {
-          if (request[i][j] > work[j]) {
-            canRun = false;
+          if (need[i][j] > available[j]) {
+            possible = false;
             break;
           }
         }
 
-        if (canRun) {
+        if (possible) {
+
           for (let j = 0; j < m; j++) {
-            work[j] += allocation[i][j];
+            available[j] += allocation[i][j];
           }
 
+          safeSequence.push("P" + i);
           finish[i] = true;
-          safeSequence.push("T" + i);
-          progress = true;
+          found = true;
+          count++;
         }
       }
     }
+
+    if (!found) break;
   }
 
-  // Check deadlock
-  let deadlocked = [];
-  for (let i = 0; i < n; i++) {
-    if (!finish[i]) {
-      deadlocked.push("T" + i);
-    }
+  if (finish.includes(false)) {
+    return {
+      message: "Deadlock Detected!",
+      safeSequence: []
+    };
   }
 
-  if (deadlocked.length > 0) {
-    return "Deadlock detected in: " + deadlocked.join(", ");
-  }
-
-  return "No Deadlock. Safe sequence: " + safeSequence.join(" → ");
+  return {
+    message: "Safe State",
+    safeSequence: safeSequence
+  };
 }
 
 export default DeadlockDetector;
